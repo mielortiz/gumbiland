@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gumbiland</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4f2e8;--ink:#17392f;--card:#fff;--a:#fdf6d8;--b:#cfe8c6;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10261f;--ink:#e8f5ec;--card:#1b382f;--a:#2b4438;--b:#22503c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10261f;--ink:#e8f5ec;--card:#1b382f;--a:#2b4438;--b:#22503c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
+main{display:grid;gap:12px;padding:12px;align-items:start;grid-template-columns:70px 60px minmax(0,1fr);grid-template-areas:"logo board board" "ctl ctl score"}
+#ctl{grid-area:ctl;justify-self:start;width:130px}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.08) rotate(-1deg)}}
+h1{grid-area:logo;margin:0;width:70px;flex:none;align-self:flex-start}
+h1 svg{display:block;width:100%;height:auto}
+.woods{background:#8fcb7a!important;color:#10261f}
+.forest{position:absolute;left:0;bottom:0;width:100%;height:78%}
+#board{display:grid;grid-template-columns:repeat(10,1fr);position:relative;grid-area:board;width:100%;aspect-ratio:2;grid-template-rows:repeat(5,1fr);border:4px solid var(--ink);border-radius:10px;overflow:hidden;align-self:flex-start}
+.sq{position:relative;background:var(--a);font-size:clamp(9px,1.6vw,13px);padding:2px;min-width:0;min-height:0}
+.sq.alt{background:var(--b)}
+.mark{position:absolute;inset:30% 0 0;text-align:center;font-size:clamp(9px,1.8vw,15px);font-weight:600}
+.up{background:#7b3fc4!important;color:#fff}
+.back{background:#66707a!important;color:#fff}
+.tok{position:absolute;width:4.6%;aspect-ratio:1;z-index:2;transition:left .28s,top .28s;filter:drop-shadow(0 2px 2px #0007)}
+.tok svg,.dot svg{display:block;width:100%;height:100%}
+.tok.hop svg{animation:hop .28s}
+@keyframes hop{50%{transform:translateY(-70%) scale(1.25)}}
+#scene{width:90px;height:90px;margin:20px auto;perspective:500px}
+#die{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.2,.8,.3,1.08)}
+#scene.toss{animation:toss 1.2s}
+@keyframes toss{35%{transform:translateY(-35px)}65%{transform:translateY(0)}80%{transform:translateY(-10px)}}
+.face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;background:#fff;border:2px solid #bbb;border-radius:14px}
+.face i{width:16px;height:16px;border-radius:50%;background:#17392f;place-self:center}
+aside{grid-area:score;min-width:0}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:2px solid var(--ink);border-radius:12px;min-height:48px;padding:6px 12px;touch-action:manipulation}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.5}
+.wide{width:100%;margin-top:8px}
+#roll{font-size:1.4rem;background:#ffd23f;color:#17392f}
+#msg{min-height:5.2em;margin:0 0 8px;padding:12px;font-size:1.35rem;font-weight:600;background:var(--card);border:3px solid #46ad5c;border-radius:18px}
+.row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.row input{flex:1;min-width:0}
+.dot{width:28px;height:28px;flex:none}
+.turn{font-weight:600;background:var(--card);border-radius:10px}
+.row span:last-child{margin-left:auto}
+[hidden]{display:none!important}
+html,body{height:100%}
+main{height:100%;grid-template-rows:minmax(0,1fr) minmax(0,34%);gap:8px;padding:8px}
+h1{align-self:stretch;width:auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;background:#8a5a33;border:4px solid #5a3718;border-radius:30px;color:#fff6d5;font-size:min(36px,5vh)}
+h1 b{line-height:1}
+#board{align-self:stretch;aspect-ratio:auto;min-height:0;container-type:size}
+.tok{width:min(4.6cqw,9cqh)}
+aside,#ctl{min-height:0;max-height:100%;overflow:auto}
+#names,#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 8px}
+#msg{min-height:0;font-size:clamp(1rem,2.4vh,1.35rem);padding:8px 12px}
+#reset{min-height:40px}
+@media(max-height:650px){#ctl{zoom:.7}}
+</style>
+</head>
+<body>
+<main>
+<h1 aria-label="Gumbiland"><span>🌳</span><b aria-hidden="true">G</b><b aria-hidden="true">u</b><b aria-hidden="true">m</b><b aria-hidden="true">b</b><b aria-hidden="true">i</b><b aria-hidden="true">l</b><b aria-hidden="true">a</b><b aria-hidden="true">n</b><b aria-hidden="true">d</b><span>🌿</span></h1>
+<div id="ctl" hidden>
+<div id="scene" aria-hidden="true"><div id="die"></div></div>
+<button id="roll" class="wide">Roll</button>
+</div>
+<div id="board"></div>
+<aside>
+<section id="setup">
+<label>Players <select id="count"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<div id="names"></div>
+<button id="start" class="wide">Start game</button>
+<p>Purple arrows go forward. Grey arrows go back. A tree 🌳 means skip your next turn. You need the exact number to land on 50. Roll too high and you bounce back.</p>
+</section>
+<section id="play" hidden>
+<p id="msg" aria-live="polite"></p>
+<div id="list"></div>
+<button id="reset" class="wide">New game</button>
+</section>
+</aside>
+</main>
+<script>
+const arrows={4:11,17:25,14:6,23:13,31:21,38:27,44:33,48:29};
+const trees=[9,19,35,42,46];
+const extras=[
+  '<path d="M12 24q8 8 16 0"/><circle cx="14" cy="15" r="2"/><circle cx="26" cy="15" r="2"/>',
+  '<path d="M11 23h18q-9 14-18 0z" fill="#fff"/><circle cx="14" cy="15" r="2"/><circle cx="26" cy="15" r="2"/>',
+  '<path d="M12 24q8 8 16 0M23 15h7"/><circle cx="14" cy="15" r="2"/>',
+  '<path d="M12 23q8 7 16 0"/><path d="M18 27q3 10 7-1" fill="#ff9bb0"/><circle cx="14" cy="15" r="2"/><circle cx="26" cy="15" r="2"/>',
+  '<path d="M10 16q4-6 8 0M22 16q4-6 8 0M12 24q8 9 16 0"/>',
+  '<path d="M14 27q9 5 14-4"/><path d="M8 13h24M10 13v5h8v-5M22 13v5h8v-5"/>'
+];
+const face=i=>`<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="20" cy="20" r="18.5" fill="${colors[i]}"/>${extras[i]}</svg>`;
+const colors=['#e63946','#1d6fe0','#f4a100','#11a36a','#e0559b','#222'];
+const names=['Red','Blue','Orange','Green','Pink','Black'];
+const $=id=>document.getElementById(id);
+const sq={};
+let players=[],turn=0,game=0,sure=false,spins=0;
+const pips=[[5],[3,7],[3,5,7],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const sides=['','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'];
+const shows=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+$('die').innerHTML=pips.map((f,k)=>`<div class="face" style="transform:${sides[k]} translateZ(45px)">${f.map(c=>`<i style="grid-area:${Math.ceil(c/3)}/${(c-1)%3+1}"></i>`).join('')}</div>`).join('');
+
+for(let row=4;row>=0;row--)for(let col=0;col<10;col++){
+  const n=row*10+(row%2?10-col:col+1);
+  const d=document.createElement('div');
+  d.className='sq'+((row+col)%2?' alt':'');
+  d.textContent=n;
+  const to=arrows[n];
+  if(to){d.classList.add(to>n?'up':'back');d.insertAdjacentHTML('beforeend',`<div class="mark">${to>n?'▲':'▼'}${to}</div>`)}
+  if(trees.includes(n)){
+    d.classList.add('woods');
+    const pine=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0h4v7h-4z" fill="#6b4226"/><path d="M0-26L9-11H4L12 1H-12L-4-11H-9Z" fill="${f}"/></g>`;
+    d.insertAdjacentHTML('beforeend',`<svg class="forest" viewBox="0 0 60 46" preserveAspectRatio="xMidYMax meet">${pine(12,32,.8,'#2f7d46')+pine(32,29,.95,'#1f6b3a')+pine(50,33,.8,'#2f7d46')+pine(21,40,.85,'#155c30')+pine(42,40,.9,'#247a42')}</svg>`);
+  }
+  $('board').append(sq[n]=d);
+}
+const tints=['#a9d4ff','#ffc0da','#ffc48a','#ffec85'];
+let last;
+for(let n=1;n<=50;n++){
+  const d=sq[n];
+  if(arrows[n]||trees.includes(n))continue;
+  if(n===1||n===50){
+    d.style.cssText='background:#1f7a3a;color:#fff';
+    d.insertAdjacentHTML('beforeend',`<div class="mark">${n===1?'Start':'Finish'}</div>`);
+    continue;
+  }
+  const pool=tints.filter(t=>t!==last&&t!==sq[n-10]?.dataset.tint);
+  last=d.dataset.tint=pool[Math.floor(Math.random()*pool.length)];
+  d.style.cssText=`background:${last};color:#17392f`;
+}
+function nameInputs(){
+  const old=[...$('names').querySelectorAll('input')].map(i=>i.value);
+  $('names').innerHTML=names.slice(0,+$('count').value).map((n,i)=>`<div class="row"><span class="dot">${face(i)}</span><input aria-label="${n} player name" maxlength="12" placeholder="${n}"></div>`).join('');
+  $('names').querySelectorAll('input').forEach((el,i)=>el.value=old[i]||'');
+}
+function draw(){
+  players.forEach((p,i)=>{
+    if(!p.pos)return;
+    if(!p.el){p.el=document.createElement('span');p.el.className='tok';p.el.innerHTML=face(i);$('board').append(p.el)}
+    const r=Math.floor((p.pos-1)/10),c=(p.pos-1)%10;
+    p.el.style.left=(r%2?9-c:c)*10+.3+(i%3)*2.4+'%';
+    p.el.style.top=(4-r)*20+(i>2?10:1)+'%';
+  });
+  $('list').replaceChildren(...players.map((p,i)=>{
+    const r=document.createElement('div');
+    r.className='row'+(i===turn?' turn':'');
+    r.innerHTML=`<span class="dot">${face(i)}</span><span></span><span>${p.skip?'🌳 ':''}${p.pos||'Start'}</span>`;
+    r.children[1].textContent=p.name;
+    return r;
+  }));
+}
+function next(text){
+  turn=(turn+1)%players.length;
+  while(players[turn].skip){
+    players[turn].skip=false;
+    text+=` 😴 ${players[turn].name} rests this turn.`;
+    turn=(turn+1)%players.length;
+  }
+  $('msg').textContent=`${text} ${players[turn].name}, your turn.`;
+  $('roll').disabled=false;
+  draw();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('roll').onclick=async()=>{
+  const g=game,p=players[turn],n=1+Math.floor(Math.random()*6);
+  $('roll').disabled=true;
+  spins++;
+  const [x,y]=shows[n-1];
+  $('die').style.transform=`rotateX(${spins*720+x}deg) rotateY(${spins*720+y}deg)`;
+  $('scene').classList.remove('toss');void $('scene').offsetWidth;$('scene').classList.add('toss');
+  await wait(1300);if(g!==game)return;
+  let text=`🎲 ${p.name} rolled ${n}! ${n===6?'🤩 Wow!':n===1?'🐢 Tiny step.':'🏃 Hop, hop!'}`;
+  $('msg').textContent=text;
+  let dir=1;
+  for(let i=0;i<n;i++){
+    if(p.pos===50){dir=-1;text+=' 😲 Boing! Too high, bounce back!';$('msg').textContent=text}
+    p.pos+=dir;draw();
+    p.el.classList.remove('hop');void p.el.offsetWidth;p.el.classList.add('hop');
+    await wait(320);if(g!==game)return;
+  }
+  const to=arrows[p.pos];
+  if(to){
+    text+=to>p.pos?` 🚀 Woohoo! Zoom ahead to ${to}!`:` 😭 Oh no! Slide back to ${to}.`;
+    $('msg').textContent=text;
+    await wait(700);if(g!==game)return;
+    p.pos=to;
+  }
+  if(trees.includes(p.pos)){p.skip=true;text+=' 🌲😵 Bonk! Stuck in the forest!'}
+  if(p.pos===50){draw();$('msg').textContent=`🎉🥳 Hooray! ${p.name} wins Gumbiland! 🏆`;return}
+  next(text);
+};
+$('start').onclick=()=>{
+  players=[...$('names').querySelectorAll('input')].map((el,i)=>({name:el.value.trim()||names[i],color:colors[i],pos:1,skip:false}));
+  turn=0;game++;
+  document.querySelectorAll('.tok').forEach(t=>t.remove());
+  $('setup').hidden=true;$('play').hidden=false;$('ctl').hidden=false;
+  $('roll').disabled=false;
+  $('msg').textContent=`${players[0].name}, your turn.`;
+  draw();
+};
+$('reset').onclick=()=>{
+  if(!sure){sure=true;$('reset').textContent='Tap again to end this game';setTimeout(()=>{sure=false;$('reset').textContent='New game'},3000);return}
+  sure=false;game++;players=[];draw();
+  document.querySelectorAll('.tok').forEach(t=>t.remove());
+  $('reset').textContent='New game';
+  $('setup').hidden=false;$('play').hidden=true;$('ctl').hidden=true;
+};
+new MutationObserver(()=>{const m=$('msg');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}).observe($('msg'),{childList:true});
+$('count').onchange=nameInputs;
+nameInputs();
+</script>
+</body>
+</html>
