@@ -2,7 +2,7 @@
 
 A light board game for 2 to 6 players, similar to snakes and ladders. It runs in a web browser and takes turns on one device.
 
-**Play it:** https://YOUR-USERNAME.github.io/gumbiland/
+**Play it:** https://mielortiz.github.io/gumbiland/
 
 The game idea came from my nephew. I built it from his idea.
 
